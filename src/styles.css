@@ -1,2 +1,7 @@
+/* Tailwind directives - keep Material theme via `angular.json` (Material CSS is loaded first). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* You can add global styles to this file, and also import other style files */
 /* Angular Material theme is included via `angular.json` styles entry. */
