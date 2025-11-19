@@ -1,0 +1,9 @@
+/* Estilo para el contenedor de las notas */
+.history {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+li {
+  transition: background-color 0.3s ease-in-out;
+}

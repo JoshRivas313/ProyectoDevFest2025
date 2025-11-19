@@ -1,1 +1,38 @@
-<p>dashboard works!</p>
+<div class="w-full min-h-screen bg-gray-100 px-6 py-10">
+
+  <div class="text-center mb-10">
+    <img src="assets/images/Logo.png" alt="VoxMed" class="mx-auto   mb-3">
+
+    <p class="text-gray-700 text-2xl font-semibold mt-2 leading-relaxed ">
+      Tu asistente de voz para <span class="text-blue-600">notas médicas precisas.</span>
+    </p>
+
+  </div>
+
+  <!-- Contenedor de dos columnas -->
+  <div class="max-w-6xl  mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+
+    <div
+      class="bg-white shadow-xl rounded-2xl pt-40 flex flex-col items-center text-center animate__animated animate__fadeIn animate__delay-1s">
+
+      <!-- Botón con redirección -->
+      <button (click)="navigateToTranscription()"
+        class="bg-green-600 hover:bg-green-700 text-white font-semibold text-lg px-10 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-110">
+        Comenzar Nueva Transcripción
+      </button>
+
+      <p class="text-gray-600 mt-6 text-sm leading-relaxed animate__animated animate__fadeIn animate__delay-1.5s">
+        Pulsa el botón y dicta tus notas médicas para una transcripción instantánea.
+      </p>
+    </div>
+
+
+
+
+    <div class="bg-white shadow-lg rounded-2xl p-10 ">
+      <app-history></app-history>
+    </div>
+
+  </div>
+
+</div>
