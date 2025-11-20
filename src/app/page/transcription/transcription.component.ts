@@ -2,7 +2,13 @@ import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+
+// Lucide Icons
 import { LucideAngularModule, Mic, MicOff } from 'lucide-angular';
+
+import { NotesService } from '../../core/service/NotesService';
+import { NoteItem } from '../../core/interface/NoteItem';
+// Para tipar eventos de error de SpeechRecognition
 import { SpeechRecognitionErrorEvent } from '../../core/interface/SpeechRecognitionErrorEvent';
 
 @Component({
@@ -14,23 +20,24 @@ import { SpeechRecognitionErrorEvent } from '../../core/interface/SpeechRecognit
     LucideAngularModule
   ],
   templateUrl: './transcription.component.html',
-  styleUrls: ['./transcription.component.css']
+  styleUrls: ['./transcription.component.css'],
 })
 export class TranscriptionComponent implements OnDestroy {
 
- 
   readonly Mic = Mic;
   readonly MicOff = MicOff;
 
   recognition: any;
-  isRecording: boolean = false;
-  transcriptionText: string = '';
+  isRecording = false;
+  transcriptionText = '';
 
-  constructor(private router: Router) {
+  constructor(
+    private router: Router,
+    private notesService: NotesService
+  ) {
     this.initializeSpeechRecognition();
   }
 
- 
   initializeSpeechRecognition() {
     const SpeechAPI =
       (window as any).SpeechRecognition ||
@@ -42,11 +49,11 @@ export class TranscriptionComponent implements OnDestroy {
     }
 
     this.recognition = new SpeechAPI();
-    this.recognition.lang = 'es-PE';       
+    this.recognition.lang = 'es-PE';
     this.recognition.interimResults = true;
     this.recognition.continuous = true;
 
-   
+    // Resultado de la transcripción
     this.recognition.onresult = (event: any) => {
       let text = '';
 
@@ -57,21 +64,21 @@ export class TranscriptionComponent implements OnDestroy {
       this.transcriptionText = text;
     };
 
-   
+    // Manejo de errores
     this.recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
       console.error('SpeechRecognition error:', event);
 
       switch (event.error) {
         case 'no-speech':
-          alert('No se detectó voz. Intenta hablar más fuerte.');
+          alert('No se detectó voz.');
           break;
 
         case 'audio-capture':
-          alert('No se detectó un micrófono disponible.');
+          alert('No hay micrófono disponible.');
           break;
 
         case 'not-allowed':
-          alert('Permiso denegado. Activa el micrófono.');
+          alert('Permiso denegado.');
           break;
 
         default:
@@ -79,18 +86,12 @@ export class TranscriptionComponent implements OnDestroy {
       }
 
       this.isRecording = false;
-
     };
 
-    
     this.recognition.onend = () => {
-      if (this.isRecording) {
-        // Chrome detiene solo → reiniciamos
-        this.recognition.start();
-      }
+      if (this.isRecording) this.recognition.start();
     };
   }
-
 
   toggleRecording() {
     this.isRecording = !this.isRecording;
@@ -105,23 +106,29 @@ export class TranscriptionComponent implements OnDestroy {
   startRecording() {
     this.transcriptionText = '';
     this.recognition.start();
-    console.log('🎙 Grabación iniciada...');
   }
 
   stopRecording() {
     this.recognition.stop();
-    console.log('🛑 Grabación detenida...');
   }
 
-
   saveTranscription() {
-    console.log('Transcripción guardada:', this.transcriptionText);
+    const now = new Date();
+
+    const note: NoteItem = {
+      date: now.toLocaleDateString('es-PE'),
+      time: now.toLocaleTimeString('es-PE'),
+      text: this.transcriptionText
+    };
+
+    this.notesService.addNote(note);
+
+    console.log('Nota guardada:', note);
+
     this.router.navigate(['/dashboard']);
   }
 
- 
   ngOnDestroy() {
     if (this.recognition) this.recognition.stop();
   }
-
 }

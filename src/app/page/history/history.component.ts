@@ -1,7 +1,9 @@
 import { Component } from '@angular/core';
-import { MatIcon } from "@angular/material/icon";
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';  // Importando Router para la navegación
+import { MatIcon } from '@angular/material/icon';
+import { Router } from '@angular/router';
+import { NotesService } from '../../core/service/NotesService';
+import { NoteItem } from '../../core/interface/NoteItem';
 
 @Component({
   selector: 'app-history',
@@ -10,34 +12,29 @@ import { Router } from '@angular/router';  // Importando Router para la navegaci
   templateUrl: './history.component.html',
   styleUrls: ['./history.component.css']
 })
+
+
 export class HistoryComponent {
 
-  recentNotes = [
-    { name: '15 de Julio, 2024', date: ' 10:30 AM' },
-        { name: '10:30 AM', date: ' 15 de Julio, 2024' },
+  recentNotes: NoteItem[] = [];
 
-    { name: 'Carlos Rodríguez', date: '14 de Julio, 2024 - 09:00 AM' },
-    { name: 'Juan Pérez', date: '15 de Julio, 2024 - 10:30 AM' },
-    { name: 'María García', date: '14 de Julio, 2024 - 02:15 PM' },
-    { name: 'Carlos Rodríguez', date: '14 de Julio, 2024 - 09:00 AM' },
-    { name: 'Juan Pérez', date: '15 de Julio, 2024 - 10:30 AM' },
-    { name: 'María García', date: '14 de Julio, 2024 - 02:15 PM' },
-    { name: 'Carlos Rodríguez', date: '14 de Julio, 2024 - 09:00 AM' },
-  ];
+  constructor(
+    private router: Router,
+    private notesService: NotesService
+  ) {}
 
-  constructor(private router: Router) {}
-
-  viewNote(note: any) {
-    console.log('Editando nota:', note);
-    this.router.navigate(['/view-transcription ']);
+  ngOnInit() {
+    this.recentNotes = this.notesService.getNotes();
   }
 
-  // Método para eliminar una nota
+  viewNote(note: any) {
+    this.router.navigate(['/view-transcription'], {
+      state: { note }
+    });
+  }
+
   deleteNote(note: any) {
-    console.log('Eliminando nota:', note);
     const index = this.recentNotes.indexOf(note);
-    if (index > -1) {
-      this.recentNotes.splice(index, 1);
-    }
+    if (index !== -1) this.recentNotes.splice(index, 1);
   }
 }
