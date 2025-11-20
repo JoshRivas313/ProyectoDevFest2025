@@ -1,35 +1,40 @@
 <div class="w-full min-h-screen bg-gray-100 px-6 py-10">
 
+  <!-- Encabezado con logo y descripción -->
   <div class="text-center mb-10">
-    <img src="assets/images/Logo.png" alt="VoxMed" class="mx-auto   mb-3">
+    <img src="assets/images/Logo.png" alt="VoxMed" class="mx-auto h-60 md:h-80">
 
-    <p class="text-gray-700 text-2xl font-semibold mt-2 leading-relaxed ">
+    <p class="text-gray-700 text-xl md:text-2xl font-semibold mt-2 leading-relaxed">
       Tu asistente de voz para <span class="text-blue-600">notas médicas precisas.</span>
     </p>
-
   </div>
 
-  <!-- Contenedor de dos columnas -->
-  <div class="max-w-6xl  mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+  <!-- Contenedor principal de dos columnas -->
+  <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
 
-    <div
-      class="bg-white shadow-xl rounded-2xl pt-40 flex flex-col items-center text-center animate__animated animate__fadeIn animate__delay-1s">
+    <!-- Sección de Transcripción con animación -->
+    <div (click)="navigateToTranscription()"
+      class="bg-white shadow-2xl rounded-2xl pt-32 pb-16 px-10 flex flex-col items-center text-center relative overflow-hidden cursor-pointer animate__animated animate__fadeIn">
 
-      <!-- Botón con redirección -->
-      <button (click)="navigateToTranscription()"
-        class="bg-green-600 hover:bg-green-700 text-white font-semibold text-lg px-10 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out transform hover:scale-110">
-        Comenzar Nueva Transcripción
-      </button>
+      <!-- Glow animado detrás del contenido -->
+      <div class="absolute top-28 w-60 h-60 bg-green-300 opacity-40 blur-3xl rounded-full animate-pulse"></div>
 
-      <p class="text-gray-600 mt-6 text-sm leading-relaxed animate__animated animate__fadeIn animate__delay-1.5s">
-        Pulsa el botón y dicta tus notas médicas para una transcripción instantánea.
+      <!-- Icono animado de grabación -->
+      <div class="mb-10 animate-bounce-slow">
+        <div class="w-40 h-40 bg-green-600 flex items-center justify-center rounded-full shadow-xl transition-all duration-500 ease-in-out transform hover:scale-110 hover:shadow-2xl">
+          <mat-icon class="text-white !text-6xl animate-pulse">radio_button_checked</mat-icon>
+        </div>
+      </div>
+
+      <!-- Texto secundario con fade-in -->
+      <p class="text-gray-600 mt-6 text-base md:text-lg leading-relaxed animate__animated animate__fadeIn animate__delay-1s">
+        Pulsa el ícono y dicta tus notas médicas para una<br>
+        transcripción instantánea.
       </p>
     </div>
 
-
-
-
-    <div class="bg-white shadow-lg rounded-2xl p-10 ">
+    <!-- Sección de historial de notas -->
+    <div class="bg-white shadow-lg rounded-2xl p-10">
       <app-history></app-history>
     </div>
 

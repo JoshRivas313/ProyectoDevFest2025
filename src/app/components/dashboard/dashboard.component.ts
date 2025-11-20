@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { MatIcon } from "@angular/material/icon";
 import { CommonModule } from '@angular/common';
 import { HistoryComponent } from "../history/history.component";
-import { Router } from '@angular/router';
+import { Router } from '@angular/router'; // Asegúrate de importar Router
 
 @Component({
   selector: 'app-dashboard',
@@ -12,12 +12,13 @@ import { Router } from '@angular/router';
   imports: [MatIcon, CommonModule, HistoryComponent]
 })
 export class DashboardComponent {
-
-constructor(private router: Router) {}
+  constructor(private router: Router) {}
 
 
   navigateToTranscription() {
-    this.router.navigate(['/transcription']); // Redirige a la página de transcripción
+    this.router.navigate(['/transcription']);
   }
+
+
 
 }

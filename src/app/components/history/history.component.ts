@@ -16,11 +16,17 @@ export class HistoryComponent {
     { name: 'Juan Pérez', date: '15 de Julio, 2024 - 10:30 AM' },
     { name: 'María García', date: '14 de Julio, 2024 - 02:15 PM' },
     { name: 'Carlos Rodríguez', date: '14 de Julio, 2024 - 09:00 AM' },
+    { name: 'Juan Pérez', date: '15 de Julio, 2024 - 10:30 AM' },
+    { name: 'María García', date: '14 de Julio, 2024 - 02:15 PM' },
+    { name: 'Carlos Rodríguez', date: '14 de Julio, 2024 - 09:00 AM' },
+    { name: 'Juan Pérez', date: '15 de Julio, 2024 - 10:30 AM' },
+    { name: 'María García', date: '14 de Julio, 2024 - 02:15 PM' },
+    { name: 'Carlos Rodríguez', date: '14 de Julio, 2024 - 09:00 AM' },
   ];
 
   constructor(private router: Router) {}
 
-  editNote(note: any) {
+  viewNote(note: any) {
     console.log('Editando nota:', note);
     this.router.navigate(['/edit', note.name]);
   }
