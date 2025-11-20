@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { MatIcon } from "@angular/material/icon";
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { HistoryComponent } from "../history/history.component";
-import { Router } from '@angular/router'; // Asegúrate de importar Router
 
 @Component({
   selector: 'app-dashboard',
@@ -11,6 +11,7 @@ import { Router } from '@angular/router'; // Asegúrate de importar Router
   styleUrls: ['./dashboard.component.scss'],
   imports: [MatIcon, CommonModule, HistoryComponent]
 })
+
 export class DashboardComponent {
   constructor(private router: Router) {}
 

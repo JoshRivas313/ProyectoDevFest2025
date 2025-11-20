@@ -4,22 +4,22 @@ export const routes: Routes = [
 
   {
     path: 'transcription',
-    loadComponent: () => import('./components/transcription/transcription.component').then(m => m.TranscriptionComponent)
+    loadComponent: () => import('./page/transcription/transcription.component').then(m => m.TranscriptionComponent)
   },
 
   {
     path: 'history',
-    loadComponent: () => import('./components/history/history.component').then(m => m.HistoryComponent)
+    loadComponent: () => import('./page/history/history.component').then(m => m.HistoryComponent)
   },
 
   {
     path:'view-transcription',
-    loadComponent: () => import('./components/view-transcription/view-transcription.component').then(m => m.ViewTranscriptionComponent)
+    loadComponent: () => import('./page/view-transcription/view-transcription.component').then(m => m.ViewTranscriptionComponent)
   },
 
   {
     path: '**',
-    loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent)
+    loadComponent: () => import('./page/dashboard/dashboard.component').then(m => m.DashboardComponent)
   },
 
   
