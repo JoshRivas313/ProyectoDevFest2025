@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 // Lucide Icons
 import { LucideAngularModule, Mic, MicOff } from 'lucide-angular';
 
-import { NotesService } from '../../core/service/NotesService';
+import { NotesService } from '../../core/service/notes-service.';
 import { NoteItem } from '../../core/interface/NoteItem';
 // Para tipar eventos de error de SpeechRecognition
 import { SpeechRecognitionErrorEvent } from '../../core/interface/SpeechRecognitionErrorEvent';

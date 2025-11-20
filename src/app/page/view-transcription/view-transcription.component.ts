@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { NotesService } from '../../core/service/notes-service.';
 
 @Component({
   selector: 'app-view-transcription',
@@ -12,16 +13,34 @@ import { Router } from '@angular/router';
 })
 export class ViewTranscriptionComponent {
 
-  
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private notesService: NotesService
+  ) {}
 
-  // Datos simulados
   noteData = {
-    date: '15 de Julio, 2024',
-    time: '10:30 AM'
+    date: '',
+    time: ''
   };
 
-  transcriptionText = `Paciente masculino de 45 años, Juan Pérez...`;
+  transcriptionText = '';
+
+  ngOnInit() {
+    const note = this.notesService.getSelectedNote();
+
+    if (!note) {
+      console.warn('No hay nota seleccionada');
+      this.router.navigate(['/dashboard']);
+      return;
+    }
+
+    this.noteData = {
+      date: note.date,
+      time: note.time
+    };
+
+    this.transcriptionText = note.text;
+  }
 
   cancel() {
     console.log('Edición cancelada');
@@ -32,5 +51,4 @@ export class ViewTranscriptionComponent {
     console.log('Cambios guardados:', this.transcriptionText);
     this.router.navigate(['/dashboard']);
   }
-
 }

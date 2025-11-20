@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
-import { NotesService } from '../../core/service/NotesService';
+import { NotesService } from '../../core/service/notes-service.';
 import { NoteItem } from '../../core/interface/NoteItem';
 
 @Component({
@@ -27,11 +27,11 @@ export class HistoryComponent {
     this.recentNotes = this.notesService.getNotes();
   }
 
-  viewNote(note: any) {
-    this.router.navigate(['/view-transcription'], {
-      state: { note }
-    });
-  }
+  viewNote(note: NoteItem) {
+  this.notesService.setSelectedNote(note);
+  this.router.navigate(['/view-transcription']);
+}
+
 
   deleteNote(note: any) {
     const index = this.recentNotes.indexOf(note);
