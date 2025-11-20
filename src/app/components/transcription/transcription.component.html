@@ -1,1 +1,53 @@
-<h1>Transcripcion</h1>
+<div class="flex flex-col gap-10 justify-center items-center min-h-screen bg-gray-50 px-4 sm:px-6">
+
+  <!-- 🔵 Estado del Micrófono -->
+  <div class="flex justify-center items-center mb-4">
+    <div 
+      class="p-6 rounded-full transition-all duration-300"
+      [ngClass]="isRecording ? 'bg-green-100 animate-pulse' : 'bg-red-100'"
+    >
+      <lucide-icon
+        [img]="Mic"
+        [size]="80"
+        [strokeWidth]="2"
+        [color]="isRecording ? 'green' : 'red'"
+        class="transition-all duration-300">
+      </lucide-icon>
+    </div>
+  </div>
+
+  <!-- 📄 Contenedor principal -->
+  <div class="w-full max-w-4xl bg-white rounded-xl shadow-lg p-10">
+
+    <!-- Título -->
+    <h2 class="text-xl font-semibold mb-6 text-gray-800">
+      Realizemos tus apuntes de hoy
+    </h2>
+
+    <!-- Área de Transcripción -->
+    <textarea
+      [(ngModel)]="transcriptionText"
+      rows="10"
+      class="w-full p-4 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+      placeholder="La transcripción de su audio aparecerá aquí..."
+      readonly>
+    </textarea>
+
+    <!-- Botones -->
+    <div class="flex justify-center gap-6 mt-6">
+      <button
+        (click)="toggleRecording()"
+        class="bg-green-600 hover:bg-green-700 text-white font-semibold text-xl px-6 py-3 rounded-lg shadow-md hover:shadow-xl transition-all">
+        {{ isRecording ? 'Detener Grabación' : 'Iniciar Grabación' }}
+      </button>
+
+      <button
+        (click)="saveTranscription()"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xl px-6 py-3 rounded-lg shadow-md hover:shadow-xl transition-all">
+        Guardar Transcripción
+      </button>
+    </div>
+
+  </div>
+
+</div>

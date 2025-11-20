@@ -13,8 +13,9 @@ import { Router } from '@angular/router';  // Importando Router para la navegaci
 export class HistoryComponent {
 
   recentNotes = [
-    { name: 'Juan Pérez', date: '15 de Julio, 2024 - 10:30 AM' },
-    { name: 'María García', date: '14 de Julio, 2024 - 02:15 PM' },
+    { name: '15 de Julio, 2024', date: ' 10:30 AM' },
+        { name: '10:30 AM', date: ' 15 de Julio, 2024' },
+
     { name: 'Carlos Rodríguez', date: '14 de Julio, 2024 - 09:00 AM' },
     { name: 'Juan Pérez', date: '15 de Julio, 2024 - 10:30 AM' },
     { name: 'María García', date: '14 de Julio, 2024 - 02:15 PM' },
@@ -28,7 +29,7 @@ export class HistoryComponent {
 
   viewNote(note: any) {
     console.log('Editando nota:', note);
-    this.router.navigate(['/edit', note.name]);
+    this.router.navigate(['/view-transcription ']);
   }
 
   // Método para eliminar una nota

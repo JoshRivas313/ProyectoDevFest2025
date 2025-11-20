@@ -13,7 +13,15 @@ export const routes: Routes = [
   },
 
   {
+    path:'view-transcription',
+    loadComponent: () => import('./components/view-transcription/view-transcription.component').then(m => m.ViewTranscriptionComponent)
+  },
+
+  {
     path: '**',
     loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent)
-  }
+  },
+
+  
+
 ];
