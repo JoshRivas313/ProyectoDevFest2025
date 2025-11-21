@@ -19,6 +19,7 @@ export class ViewTranscriptionComponent {
   ) {}
 
   noteData = {
+    idItem: 0,
     date: '',
     time: ''
   };
@@ -35,6 +36,7 @@ export class ViewTranscriptionComponent {
     }
 
     this.noteData = {
+      idItem: note.idItem,
       date: note.date,
       time: note.time
     };

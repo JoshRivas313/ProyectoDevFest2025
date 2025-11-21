@@ -9,8 +9,17 @@ export class NotesService {
   private notes: NoteItem[] = [];
   private selectedNote: NoteItem | null = null;
 
-  addNote(note: NoteItem) {
-    this.notes.unshift(note);
+  private counter: number = 1; 
+
+  constructor() {}
+
+  addNote(note: Omit<NoteItem, 'idItem'>) {
+    const newNote: NoteItem = {
+      ...note,
+      idItem: this.counter++   
+    };
+
+    this.notes.unshift(newNote);
   }
 
   getNotes(): NoteItem[] {

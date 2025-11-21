@@ -112,21 +112,18 @@ export class TranscriptionComponent implements OnDestroy {
     this.recognition.stop();
   }
 
-  saveTranscription() {
-    const now = new Date();
+ saveTranscription() {
+  const now = new Date();
 
-    const note: NoteItem = {
-      date: now.toLocaleDateString('es-PE'),
-      time: now.toLocaleTimeString('es-PE'),
-      text: this.transcriptionText
-    };
+  this.notesService.addNote({
+    date: now.toLocaleDateString('es-PE'),
+    time: now.toLocaleTimeString('es-PE'),
+    text: this.transcriptionText
+  });
 
-    this.notesService.addNote(note);
+  this.router.navigate(['/dashboard']);
+}
 
-    console.log('Nota guardada:', note);
-
-    this.router.navigate(['/dashboard']);
-  }
 
   ngOnDestroy() {
     if (this.recognition) this.recognition.stop();
