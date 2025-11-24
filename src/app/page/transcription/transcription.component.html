@@ -1,53 +1,60 @@
-<div class="flex flex-col gap-10 justify-center items-center min-h-screen bg-gray-50 px-4 sm:px-6">
+<div class="flex flex-col mt-20 gap-8 justify-start items-center min-h-screen pt-12 pb-10 bg-gray-50 px-4 sm:px-6">
 
-  <!-- 🔵 Estado del Micrófono -->
-  <div class="flex justify-center items-center mb-4">
-    <div 
-      class="p-6 rounded-full transition-all duration-300"
-      [ngClass]="isRecording ? 'bg-green-100 animate-pulse' : 'bg-red-100'"
-    >
-      <lucide-icon
-        [img]="Mic"
-        [size]="80"
-        [strokeWidth]="2"
-        [color]="isRecording ? 'green' : 'red'"
-        class="transition-all duration-300">
-      </lucide-icon>
-    </div>
-  </div>
-
-  <!-- 📄 Contenedor principal -->
-  <div class="w-full max-w-4xl bg-white rounded-xl shadow-lg p-10">
-
-    <!-- Título -->
-    <h2 class="text-xl font-semibold mb-6 text-gray-800">
-      Realizemos tus apuntes de hoy
-    </h2>
-
-    <!-- Área de Transcripción -->
-    <textarea
-      [(ngModel)]="transcriptionText"
-      rows="10"
-      class="w-full p-4 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-      placeholder="La transcripción de su audio aparecerá aquí..."
-      readonly>
-    </textarea>
-
-    <!-- Botones -->
-    <div class="flex justify-center gap-6 mt-6">
-      <button
+    <div
         (click)="toggleRecording()"
-        class="bg-green-600 hover:bg-green-700 text-white font-semibold text-xl px-6 py-3 rounded-lg shadow-md hover:shadow-xl transition-all">
-        {{ isRecording ? 'Detener Grabación' : 'Iniciar Grabación' }}
-      </button>
+        class="cursor-pointer transition-all duration-300 transform"
+        [ngClass]="'hover:scale-105'">
 
-      <button
-        (click)="saveTranscription()"
-        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xl px-6 py-3 rounded-lg shadow-md hover:shadow-xl transition-all">
-        Guardar Transcripción
-      </button>
+        <div
+            class="p-8 rounded-full shadow-2xl transition-all duration-500 flex items-center justify-center"
+            [ngClass]="isRecording
+                        ? 'bg-red-600 border-8 border-red-300 animate-pulse'
+                        : 'bg-blue-600 border-8 border-blue-300 hover:bg-blue-700'">
+
+            <lucide-icon
+                [img]="isRecording ? StopCircle : Mic"
+                [size]="80"
+                [strokeWidth]="2"
+                color="white"
+                class="transition-all duration-500">
+            </lucide-icon>
+        </div>
+
+
     </div>
 
-  </div>
+    <p class="text-xl font-semibold mt-2"
+        [ngClass]="isRecording ? 'text-red-600' : 'text-blue-600'">
+        {{ isRecording ? 'Grabando... (Haga clic para detener)' : 'Listo para grabar' }}
+    </p>
 
+    <div class="w-full max-w-4xl bg-white rounded-xl shadow-2xl p-8 border border-gray-200">
+
+        <textarea
+            [(ngModel)]="transcriptionText"
+            rows="12"
+            class="w-full p-4 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-4 focus:ring-blue-400/50 resize-none transition-all"
+            placeholder="La transcripción de su audio aparecerá aquí en tiempo real..."
+            readonly>
+        </textarea>
+
+        <div class="mt-4 text-right text-sm text-gray-500">
+            Idioma Detectado:
+            <span class="font-bold uppercase" [ngClass]="detectedLanguage === 'unknown' ? 'text-gray-400' : 'text-green-600'">
+                {{ detectedLanguage }}
+            </span>
+        </div>
+
+
+        <div class="flex justify-end gap-4 mt-6">
+            <button
+                (click)="saveTranscription()"
+                [disabled]="!transcriptionText.trim()"
+                class="px-6 py-2 bg-green-600 text-white rounded-lg shadow-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300">
+                Guardar Transcripción
+            </button>
+
+
+        </div>
+    </div>
 </div>

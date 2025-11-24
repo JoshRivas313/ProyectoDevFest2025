@@ -1,36 +1,46 @@
-<h3 class="text-3xl font-semibold text-gray-900 mb-8">
-  Historial de Notas Recientes
+<h3 class="text-3xl font-bold text-gray-800 mb-6">
+    Historial de Transcripciones Recientes
 </h3>
 
-<!-- Contenedor para el historial con scroll -->
-<div class="max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500 scrollbar-track-gray-300">
-  <ul class="space-y-6">
-    <ng-container *ngFor="let note of recentNotes">
-      <li class="bg-white rounded-xl p-6 flex justify-between items-center shadow-md hover:shadow-lg border-l-4 border-transparent hover:border-l-4 hover:border-blue-500 transition-all duration-300">
+<div class="max-h-[30rem] overflow-y-auto bg-gray-50 p-1 rounded-lg">
+    <ul class="space-y-3">
+        <ng-container *ngFor="let note of recentNotes">
+            <li class="bg-white rounded-lg p-4 flex items-center justify-between shadow-sm border-l-4 border-transparent hover:shadow-lg hover:border-blue-600 transition-all duration-300 cursor-pointer"
+                (click)="viewNote(note)">
 
-        <!-- Información de la nota -->
-        <div class="flex-1">
-          <p class="font-semibold text-gray-800 text-xl">Apunte Numero {{ note.idItem }}</p>
-          <p class="text-gray-500 text-md"> {{note.date}} || {{ note.time }} </p>
-        </div>
+                <div class="flex-1 min-w-0 pr-4">
+                    <p class="font-bold text-lg text-blue-700 truncate">
+                        Apunte #{{ note.idItem }}
+                    </p>
 
-        <!-- Botones de acción (editar y eliminar) -->
-        <div class="flex space-x-5 p-2">
-          <!-- Botón Editar -->
-          <button
-            (click)="viewNote(note)"
-            class="text-blue-600 hover:text-blue-700 rounded-full transition duration-200 ease-in-out transform hover:scale-125">
-            <mat-icon class="">remove_red_eye</mat-icon>
-          </button>
 
-          <!-- Botón Eliminar -->
-          <button
-            (click)="deleteNote(note)"
-            class="text-red-600 hover:text-red-700 rounded-full transition duration-200 ease-in-out transform hover:scale-125">
-            <mat-icon class="">delete</mat-icon>
-          </button>
-        </div>
-      </li>
-    </ng-container>
-  </ul>
+
+                    <div class="flex items-center space-x-4 text-xs text-gray-400 mt-2">
+                        <span class="flex items-center">
+                            <mat-icon class="text-sm mr-1">schedule</mat-icon>
+                            {{ note.date }} a las {{ note.time }}
+                        </span>
+                        <span class="flex items-center">
+                            <mat-icon class="text-sm mr-1">language</mat-icon>
+                            <span class="font-semibold text-gray-500">{{ note.language }}</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex space-x-2 items-center">
+                    <button
+                        (click)="$event.stopPropagation(); viewNote(note)"
+                        class="p-2 text-white bg-blue-500 hover:bg-blue-600 rounded-lg transition duration-200 shadow-md">
+                        <mat-icon class="text-lg">remove_red_eye</mat-icon>
+                    </button>
+
+                    <button
+                        (click)="$event.stopPropagation(); deleteNote(note)"
+                        class="p-2 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition duration-200">
+                        <mat-icon class="text-lg">delete</mat-icon>
+                    </button>
+                </div>
+            </li>
+        </ng-container>
+    </ul>
 </div>

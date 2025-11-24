@@ -2,34 +2,28 @@ import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-
-// Lucide Icons
-import { LucideAngularModule, Mic, MicOff } from 'lucide-angular';
-
+// Importamos StopCircle para el estado de grabación
+import { LucideAngularModule, Mic, MicOff, StopCircle } from 'lucide-angular';
+import { francAll } from "franc-min";
 import { NotesService } from '../../core/service/notes-service.';
-import { NoteItem } from '../../core/interface/NoteItem';
-// Para tipar eventos de error de SpeechRecognition
-import { SpeechRecognitionErrorEvent } from '../../core/interface/SpeechRecognitionErrorEvent';
+import { detectLanguage } from '../../core/utils/language-detector';
 
 @Component({
   selector: 'app-transcription',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    LucideAngularModule
-  ],
+  imports: [CommonModule, FormsModule, LucideAngularModule],
+  // ¡Hemos quitado styleUrls!
   templateUrl: './transcription.component.html',
-  styleUrls: ['./transcription.component.css'],
 })
 export class TranscriptionComponent implements OnDestroy {
 
   readonly Mic = Mic;
-  readonly MicOff = MicOff;
+  readonly StopCircle = StopCircle; // Usamos este para el botón de Stop
 
   recognition: any;
   isRecording = false;
   transcriptionText = '';
+  detectedLanguage = 'unknown';
 
   constructor(
     private router: Router,
@@ -37,6 +31,7 @@ export class TranscriptionComponent implements OnDestroy {
   ) {
     this.initializeSpeechRecognition();
   }
+
 
   initializeSpeechRecognition() {
     const SpeechAPI =
@@ -53,79 +48,81 @@ export class TranscriptionComponent implements OnDestroy {
     this.recognition.interimResults = true;
     this.recognition.continuous = true;
 
-    // Resultado de la transcripción
     this.recognition.onresult = (event: any) => {
-      let text = '';
+      let fullText = '';
 
       for (let i = 0; i < event.results.length; i++) {
-        text += event.results[i][0].transcript;
+        // Concatenamos para mantener el texto
+        fullText += event.results[i][0].transcript + ' ';
       }
 
-      this.transcriptionText = text;
+      this.transcriptionText = fullText.trim();
+      this.detectLanguage(fullText);
     };
 
-    // Manejo de errores
-    this.recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      console.error('SpeechRecognition error:', event);
-
-      switch (event.error) {
-        case 'no-speech':
-          alert('No se detectó voz.');
-          break;
-
-        case 'audio-capture':
-          alert('No hay micrófono disponible.');
-          break;
-
-        case 'not-allowed':
-          alert('Permiso denegado.');
-          break;
-
-        default:
-          alert('Error inesperado: ' + event.error);
-      }
-
+    this.recognition.onerror = (event: any) => {
       this.isRecording = false;
+      console.error(event.error);
+      // Detenemos la grabación en caso de error
+      this.recognition.stop();
     };
 
     this.recognition.onend = () => {
-      if (this.isRecording) this.recognition.start();
+      // Revisa si el usuario detuvo la grabación o si falló.
+      // Si aún estamos en estado de grabación, reiniciamos (modo continuous).
+      if (this.isRecording) {
+        this.recognition.start();
+      }
     };
   }
 
-  toggleRecording() {
-    this.isRecording = !this.isRecording;
-
-    if (this.isRecording) {
-      this.startRecording();
-    } else {
-      this.stopRecording();
+  detectLanguage(text: string) {
+    const results = francAll(text).slice(0, 3);
+    if (results.length > 0) {
+      this.detectedLanguage = results[0][0];
     }
   }
 
-  startRecording() {
+
+  toggleRecording() {
+    // Si ya estamos grabando, detenemos
+    if (this.isRecording) {
+      this.isRecording = false;
+      this.recognition.stop();
+    } else {
+      // Si vamos a empezar a grabar, limpiamos y empezamos
+      this.isRecording = true;
+      this.transcriptionText = ''; // Limpiamos al inicio de una nueva grabación
+      this.recognition.start();
+    }
+  }
+
+  // Nuevo método para limpiar el texto
+  clearTranscription() {
     this.transcriptionText = '';
-    this.recognition.start();
+    this.detectedLanguage = 'unknown';
   }
 
-  stopRecording() {
-    this.recognition.stop();
+  saveTranscription() {
+    if (!this.transcriptionText) return; // No guardar si está vacío
+
+    const now = new Date();
+    // Usar this.detectedLanguage ya actualizado por onresult
+    const note = {
+      date: now.toLocaleDateString(),
+      time: now.toLocaleTimeString(),
+      text: this.transcriptionText,
+      language: this.detectedLanguage
+    };
+
+    this.notesService.addNote(note);
+    this.router.navigate(['/dashboard']);
   }
-
- saveTranscription() {
-  const now = new Date();
-
-  this.notesService.addNote({
-    date: now.toLocaleDateString('es-PE'),
-    time: now.toLocaleTimeString('es-PE'),
-    text: this.transcriptionText
-  });
-
-  this.router.navigate(['/dashboard']);
-}
 
 
   ngOnDestroy() {
-    if (this.recognition) this.recognition.stop();
+    if (this.recognition && this.isRecording) {
+        this.recognition.stop();
+    }
   }
 }
