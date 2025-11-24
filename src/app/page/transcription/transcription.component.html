@@ -1,9 +1,13 @@
-<div class="flex flex-col mt-20 gap-8 justify-start items-center min-h-screen pt-12 pb-10 bg-gray-50 px-4 sm:px-6">
+<div class="flex flex-col mt-0 gap-8 justify-start items-center min-h-screen pt-12 pb-10 bg-gray-50 px-4 sm:px-6 font-sans">
 
+
+
+    <!-- Contenedor del Botón de Grabación -->
     <div
         (click)="toggleRecording()"
         class="cursor-pointer transition-all duration-300 transform"
-        [ngClass]="'hover:scale-105'">
+        [ngClass]="{'hover:scale-105': !isRecording}">
+        <!-- Desactivamos el hover scale durante la grabación para que solo pulse -->
 
         <div
             class="p-8 rounded-full shadow-2xl transition-all duration-500 flex items-center justify-center"
@@ -11,50 +15,60 @@
                         ? 'bg-red-600 border-8 border-red-300 animate-pulse'
                         : 'bg-blue-600 border-8 border-blue-300 hover:bg-blue-700'">
 
-            <lucide-icon
-                [img]="isRecording ? StopCircle : Mic"
-                [size]="80"
-                [strokeWidth]="2"
-                color="white"
-                class="transition-all duration-500">
-            </lucide-icon>
+
+            <mat-icon
+                class="text-white !text-8xl transition-all duration-500">
+                {{ isRecording ? 'stop_circle' : 'mic' }}
+            </mat-icon>
         </div>
-
-
     </div>
 
-    <p class="text-xl font-semibold mt-2"
+    <!-- Mensaje de Estado -->
+    <p class="text-2xl font-bold mt-2 h-8"
         [ngClass]="isRecording ? 'text-red-600' : 'text-blue-600'">
-        {{ isRecording ? 'Grabando... (Haga clic para detener)' : 'Listo para grabar' }}
+        {{ isRecording ? 'GRABANDO... (Haga clic para detener)' : 'Listo para grabar' }}
     </p>
 
+    <!-- Área de Transcripción y Controles -->
     <div class="w-full max-w-4xl bg-white rounded-xl shadow-2xl p-8 border border-gray-200">
 
+        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+            <mat-icon class="mr-2 text-xl text-blue-500">article</mat-icon> Transcripción en Vivo
+        </h2>
+
+        <!-- Área de Texto que Muestra la Transcripción -->
         <textarea
             [(ngModel)]="transcriptionText"
             rows="12"
-            class="w-full p-4 border border-gray-300 rounded-lg text-lg focus:outline-none focus:ring-4 focus:ring-blue-400/50 resize-none transition-all"
+            class="w-full p-4 border border-gray-300 rounded-lg text-lg text-gray-800
+                   focus:outline-none focus:ring-4 focus:ring-blue-400/50 resize-none
+                   transition-all bg-gray-50 font-mono shadow-inner"
             placeholder="La transcripción de su audio aparecerá aquí en tiempo real..."
-            readonly>
+            [readonly]="isRecording">
         </textarea>
 
-        <div class="mt-4 text-right text-sm text-gray-500">
-            Idioma Detectado:
-            <span class="font-bold uppercase" [ngClass]="detectedLanguage === 'unknown' ? 'text-gray-400' : 'text-green-600'">
-                {{ detectedLanguage }}
-            </span>
-        </div>
+        <!-- Información de Idioma y Control -->
+        <div class="mt-4 flex justify-between items-center">
 
+            <p class="text-sm text-gray-500 flex items-center">
+                <mat-icon class="!text-base mr-1 text-gray-400">translate</mat-icon>
+                Idioma Detectado:
+                <span class="font-bold uppercase ml-2"
+                      [ngClass]="{'text-gray-400': detectedLanguage === 'Desconocido', 'text-green-600': detectedLanguage !== 'Desconocido'}">
+                    {{ detectedLanguage }}
+                </span>
+            </p>
 
-        <div class="flex justify-end gap-4 mt-6">
+            <!-- Botón de Guardar -->
             <button
-                (click)="saveTranscription()"
-                [disabled]="!transcriptionText.trim()"
-                class="px-6 py-2 bg-green-600 text-white rounded-lg shadow-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300">
-                Guardar Transcripción
+                (click)="saveNote()"
+                [disabled]="!transcriptionText.trim() || isRecording || transcriptionText === 'Grabando...' || transcriptionText === 'Escuchando...'"
+                class="px-6 py-3 bg-green-600 text-white rounded-full shadow-lg hover:bg-green-700
+                       disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300
+                       font-semibold flex items-center transform hover:scale-[1.02]">
+                <mat-icon class="!text-xl mr-2">save</mat-icon>
+                Guardar Apunte
             </button>
-
-
         </div>
     </div>
 </div>

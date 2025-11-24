@@ -1,128 +1,129 @@
-import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-// Importamos StopCircle para el estado de grabación
-import { LucideAngularModule, Mic, MicOff, StopCircle } from 'lucide-angular';
-import { francAll } from "franc-min";
+import { Subscription } from 'rxjs';
+import { SpeechRecognitionService } from '../../core/service/SpeechRecognitionService';
+import { NoteItem } from '../../core/interface/NoteItem';
 import { NotesService } from '../../core/service/notes-service.';
-import { detectLanguage } from '../../core/utils/language-detector';
+import { MatIcon } from "@angular/material/icon";
 
 @Component({
   selector: 'app-transcription',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
-  // ¡Hemos quitado styleUrls!
   templateUrl: './transcription.component.html',
+  styleUrls: ['./transcription.component.css'],
+  imports: [MatIcon , CommonModule, FormsModule ]
 })
-export class TranscriptionComponent implements OnDestroy {
+export class TranscriptionComponent implements OnInit, OnDestroy {
+  // Estado de la UI
+  isRecording: boolean = false;
+  transcriptionText: string = 'Pulsa el botón del micrófono para comenzar a grabar...';
 
-  readonly Mic = Mic;
-  readonly StopCircle = StopCircle; // Usamos este para el botón de Stop
-
-  recognition: any;
-  isRecording = false;
-  transcriptionText = '';
-  detectedLanguage = 'unknown';
+  // Variables de control de datos
+  private finalTranscript: string = '';
+  private subscription: Subscription = new Subscription();
+detectedLanguage: any;
 
   constructor(
-    private router: Router,
-    private notesService: NotesService
-  ) {
-    this.initializeSpeechRecognition();
+    private speechService: SpeechRecognitionService,
+    private notesService: NotesService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    // 1. Suscribirse a la transcripción en curso (para mostrar en la UI)
+    this.subscription.add(
+      this.speechService.liveTranscript$.subscribe(text => {
+        // Se actualiza la UI con el texto mientras el usuario habla
+        this.transcriptionText = text || 'Escuchando...';
+      })
+    );
+
+    // 2. Suscribirse al resultado final cuando se detiene la grabación
+    this.subscription.add(
+      this.speechService.finalTranscript$.subscribe(text => {
+        if (text) {
+          this.finalTranscript = text;
+          this.transcriptionText = text; // Muestra el texto final en el área de edición
+
+          this.saveNote(); // Llama a la lógica de guardado automáticamente
+        }
+      })
+    );
   }
 
+  /**
+   * Alterna entre iniciar y detener la grabación.
+   */
+  toggleRecording(): void {
+    if (this.isRecording) {
+      this.stopRecording();
+    } else {
+      this.startRecording();
+    }
+  }
 
-  initializeSpeechRecognition() {
-    const SpeechAPI =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
+  /**
+   * Inicia el reconocimiento de voz.
+   */
+  startRecording(): void {
+    try {
+      this.isRecording = true;
+      this.finalTranscript = '';
+      this.transcriptionText = 'Grabando... Hable ahora...';
+      this.speechService.start();
+    } catch (error) {
+      console.error('Error al iniciar la grabación:', error);
+      this.isRecording = false;
+      this.transcriptionText = 'Error al iniciar el micrófono.';
+      // Aquí se podría usar la Síntesis de Voz para notificar el error
+    }
+  }
 
-    if (!SpeechAPI) {
-      alert('Tu navegador no soporta reconocimiento de voz.');
+  /**
+   * Detiene el reconocimiento de voz.
+   */
+  stopRecording(): void {
+    this.isRecording = false;
+    this.speechService.stop();
+    this.transcriptionText = 'Grabación finalizada. Procesando...';
+  }
+
+  /**
+   * Guarda la nota una vez que el servicio retorna el texto final.
+   */
+  saveNote(): void {
+    if (!this.finalTranscript) {
+      this.transcriptionText = 'No se detectó voz. Inténtalo de nuevo.';
       return;
     }
 
-    this.recognition = new SpeechAPI();
-    this.recognition.lang = 'es-PE';
-    this.recognition.interimResults = true;
-    this.recognition.continuous = true;
+    // 1. Detectar el idioma usando el servicio
+    const detectedLanguage = this.speechService.detectLanguage(this.finalTranscript);
 
-    this.recognition.onresult = (event: any) => {
-      let fullText = '';
-
-      for (let i = 0; i < event.results.length; i++) {
-        // Concatenamos para mantener el texto
-        fullText += event.results[i][0].transcript + ' ';
-      }
-
-      this.transcriptionText = fullText.trim();
-      this.detectLanguage(fullText);
+    // 2. Crear el objeto de la nota
+    const newNote: NoteItem = {
+      // idItem se generaría en NotesService
+      date: new Date().toLocaleDateString(),
+      time: new Date().toLocaleTimeString(),
+      language: detectedLanguage,
+      text: this.finalTranscript,
+      idItem: 0 // Placeholder, NotesService lo asignará
     };
 
-    this.recognition.onerror = (event: any) => {
-      this.isRecording = false;
-      console.error(event.error);
-      // Detenemos la grabación en caso de error
-      this.recognition.stop();
-    };
-
-    this.recognition.onend = () => {
-      // Revisa si el usuario detuvo la grabación o si falló.
-      // Si aún estamos en estado de grabación, reiniciamos (modo continuous).
-      if (this.isRecording) {
-        this.recognition.start();
-      }
-    };
-  }
-
-  detectLanguage(text: string) {
-    const results = francAll(text).slice(0, 3);
-    if (results.length > 0) {
-      this.detectedLanguage = results[0][0];
-    }
-  }
+    // 3. Guardar en el servicio de notas
+    this.notesService.addNote(newNote);
 
 
-  toggleRecording() {
-    // Si ya estamos grabando, detenemos
-    if (this.isRecording) {
-      this.isRecording = false;
-      this.recognition.stop();
-    } else {
-      // Si vamos a empezar a grabar, limpiamos y empezamos
-      this.isRecording = true;
-      this.transcriptionText = ''; // Limpiamos al inicio de una nueva grabación
-      this.recognition.start();
-    }
-  }
-
-  // Nuevo método para limpiar el texto
-  clearTranscription() {
-    this.transcriptionText = '';
-    this.detectedLanguage = 'unknown';
-  }
-
-  saveTranscription() {
-    if (!this.transcriptionText) return; // No guardar si está vacío
-
-    const now = new Date();
-    // Usar this.detectedLanguage ya actualizado por onresult
-    const note = {
-      date: now.toLocaleDateString(),
-      time: now.toLocaleTimeString(),
-      text: this.transcriptionText,
-      language: this.detectedLanguage
-    };
-
-    this.notesService.addNote(note);
     this.router.navigate(['/dashboard']);
   }
 
-
-  ngOnDestroy() {
-    if (this.recognition && this.isRecording) {
-        this.recognition.stop();
+  ngOnDestroy(): void {
+    // Asegurarse de liberar recursos y suscripciones
+    this.subscription.unsubscribe();
+    if (this.isRecording) {
+      this.speechService.stop(); // Detener si el usuario navega mientras está activo
     }
   }
 }
