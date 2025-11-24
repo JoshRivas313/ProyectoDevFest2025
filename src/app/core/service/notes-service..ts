@@ -1,35 +1,47 @@
 import { Injectable } from '@angular/core';
 import { NoteItem } from '../interface/NoteItem';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root'
 })
 export class NotesService {
 
-  private notes: NoteItem[] = [];
-  private selectedNote: NoteItem | null = null;
-  private counter: number = 1;
+  private notes: NoteItem[] = [];
+ 
+  private notesSubject = new BehaviorSubject<NoteItem[]>([]);
+ 
+  public notes$: Observable<NoteItem[]> = this.notesSubject.asObservable();
 
-  constructor() {}
+  private selectedNote: NoteItem | null = null;
+  private counter: number = 1;
 
-  addNote(note: Omit<NoteItem, "idItem">) {
-    const newNote: NoteItem = {
-      idItem: this.counter++,
-      ...note
-    };
+  constructor() {
+    this.notesSubject.next(this.notes);
+  }
 
-    this.notes.unshift(newNote);
-  }
+  addNote(note: Omit<NoteItem, "idItem">) {
+    const newNote: NoteItem = {
+      idItem: this.counter++,
+      ...note
+    };
 
-  getNotes(): NoteItem[] {
-    return this.notes;
-  }
+    this.notes.unshift(newNote);
 
-  setSelectedNote(note: NoteItem) {
-    this.selectedNote = note;
-  }
+    this.notesSubject.next(this.notes);
+  }
 
-  getSelectedNote(): NoteItem | null {
-    return this.selectedNote;
-  }
+ 
+  getNotes(): NoteItem[] {
+    return this.notes;
+  }
+ 
+
+  setSelectedNote(note: NoteItem) {
+    this.selectedNote = note;
+  }
+
+  getSelectedNote(): NoteItem | null {
+    return this.selectedNote;
+  }
 }
