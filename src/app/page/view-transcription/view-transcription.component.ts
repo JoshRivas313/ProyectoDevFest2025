@@ -20,7 +20,6 @@ export class ViewTranscriptionComponent implements OnInit { // Implementamos OnI
     private notesService: NotesService
   ) {}
 
-  // Asumo que tu interfaz real es NoteItem, pero mantengo noteData para la estructura.
   noteData: any = { // Usamos 'any' o NoteItem para evitar error de tipado con la interfaz no provista
     idItem: 0,
     date: '',
@@ -41,7 +40,7 @@ export class ViewTranscriptionComponent implements OnInit { // Implementamos OnI
 
     // Mapeo de datos
     this.noteData = {
-      idItem: note.idItem,
+      idItem: note.idItem ,
       date: note.date,
       time: note.time,
       lenguaje: note.language ?? 'Desconocido'
@@ -51,15 +50,11 @@ export class ViewTranscriptionComponent implements OnInit { // Implementamos OnI
   }
 
   cancel() {
-    // Al cancelar, podría ser buena práctica preguntar si hay cambios sin guardar
     this.router.navigate(['/dashboard']);
   }
 
   saveChanges() {
-    // 1. Llama al servicio para guardar la edición
-    // this.notesService.updateNote(this.noteData.idItem, this.transcriptionText);
 
-    // 2. Navega
     this.router.navigate(['/dashboard']);
   }
 }
