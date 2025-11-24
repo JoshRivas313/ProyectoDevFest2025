@@ -1,42 +1,62 @@
-<h3 class="text-3xl font-bold text-gray-800 mb-6">
+<h3 class="text-3xl font-bold text-gray-800 mb-6 flex items-center">
+    <mat-icon class="!text-3xl text-green-600 mr-3">history_toggle_off</mat-icon>
     Historial de Transcripciones Recientes
 </h3>
 
-<div class="max-h-[30rem] overflow-y-auto bg-gray-50 p-1 rounded-lg">
-    <ul class="space-y-3">
-        <ng-container *ngFor="let note of (recentNotes$ | async)">
-            <li class="bg-white rounded-lg p-4 flex items-center justify-between shadow-sm border-l-4 border-transparent hover:shadow-lg hover:border-blue-600 transition-all duration-300 cursor-pointer"
+<div class="max-h-[30rem] overflow-y-auto bg-white p-2 rounded-xl border border-gray-100 shadow-inner">
+    <ul class="space-y-5">
+
+        <ng-container *ngFor="let note of (recentNotes$ | async); let i = index">
+            <li class="bg-gray-50 rounded-xl p-4 flex items-center justify-between transition-all duration-300 cursor-pointer
+                       shadow-sm border-l-4 border-blue-200
+                       hover:shadow-lg hover:border-green-500 hover:bg-white"
                 (click)="viewNote(note)">
 
                 <div class="flex-1 min-w-0 pr-4">
-                    <p class="font-bold text-lg text-blue-700 truncate">
-                        Apunte #{{ note.idItem }}
+                    <p class="font-extrabold text-xl text-blue-700 truncate mb-1">
+                        <mat-icon class="!text-xl mr-2 text-blue-700 align-middle">description</mat-icon>
+                        Anotación #{{ note.idItem }}
                     </p>
 
+                    <p class="text-sm text-gray-600 italic line-clamp-1">
+                        {{ note.text | slice:0:100 }}...
+                    </p>
 
+                    <div class="flex flex-wrap items-center space-x-4 text-xs text-gray-500 mt-3">
 
-                    <div class="flex items-center space-x-4 text-xs text-gray-400 mt-2">
-                        <span class="flex items-center">
-                            <mat-icon class="text-sm mr-1">schedule</mat-icon>
+                        <span class="flex items-center font-medium">
+                            <mat-icon class="text-base mr-1 text-gray-400">schedule</mat-icon>
                             {{ note.date }} a las {{ note.time }}
                         </span>
-                        <span class="flex items-center">
-                            <mat-icon class="text-sm mr-1">language</mat-icon>
-                            <span class="font-semibold text-gray-500">{{ note.language }}</span>
+
+                        <span class="flex items-center font-medium">
+                            <mat-icon class="text-base mr-1 text-gray-400">translate</mat-icon>
+                            <span class="font-semibold text-gray-600 uppercase">{{ note.language }}</span>
                         </span>
                     </div>
                 </div>
 
-                <div class="flex space-x-2 items-center">
+                <div class="flex space-x-2 items-center flex-shrink-0">
                     <button
                         (click)="$event.stopPropagation(); viewNote(note)"
-                        class="p-2 text-white bg-blue-500 hover:bg-blue-600 rounded-lg transition duration-200 shadow-md">
-                        <mat-icon class="text-lg">remove_red_eye</mat-icon>
+                        class="p-3 text-white bg-blue-500 hover:bg-green-600 rounded-full transition duration-200 shadow-md transform hover:scale-105">
+                        <mat-icon class="text-xl">visibility</mat-icon>
                     </button>
-
-
                 </div>
             </li>
         </ng-container>
+
+        <ng-container *ngIf="!(recentNotes$ | async)?.length">
+            <li class="p-8 text-center bg-white rounded-xl">
+                <mat-icon class="!text-5xl text-gray-400 mb-2">inbox</mat-icon>
+                <p class="text-lg text-gray-500 font-semibold">
+                    ¡Historial Vacío!
+                </p>
+                <p class="text-sm text-gray-400 mt-1">
+                    Comienza tu primera transcripción para que aparezca aquí.
+                </p>
+            </li>
+        </ng-container>
+
     </ul>
 </div>
