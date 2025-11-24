@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
 import { NoteItem } from '../interface/NoteItem';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { MOCK_NOTES } from '../../mocks/mock-notes';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotesService {
 
-  private notes: NoteItem[] = [];
+  private notes: NoteItem[] = MOCK_NOTES;
  
-  private notesSubject = new BehaviorSubject<NoteItem[]>([]);
+  private notesSubject = new BehaviorSubject<NoteItem[]>(this.notes);
  
   public notes$: Observable<NoteItem[]> = this.notesSubject.asObservable();
 

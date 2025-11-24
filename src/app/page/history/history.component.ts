@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { Router } from '@angular/router';
 import { NotesService } from '../../core/service/notes-service.';
 import { NoteItem } from '../../core/interface/NoteItem';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-history',
@@ -14,17 +15,17 @@ import { NoteItem } from '../../core/interface/NoteItem';
 })
 
 
-export class HistoryComponent {
+export class HistoryComponent implements OnInit {
 
-  recentNotes: NoteItem[] = [];
+   recentNotes$: Observable<NoteItem[]> = new Observable<NoteItem[]>();
 
-  constructor(
+   constructor(
     private router: Router,
     private notesService: NotesService
   ) {}
 
   ngOnInit() {
-    this.recentNotes = this.notesService.getNotes();
+this.recentNotes$ = this.notesService.notes$;
   }
 
   viewNote(note: NoteItem) {
@@ -33,8 +34,5 @@ export class HistoryComponent {
 }
 
 
-  deleteNote(note: any) {
-    const index = this.recentNotes.indexOf(note);
-    if (index !== -1) this.recentNotes.splice(index, 1);
-  }
+
 }

@@ -4,7 +4,7 @@
 
 <div class="max-h-[30rem] overflow-y-auto bg-gray-50 p-1 rounded-lg">
     <ul class="space-y-3">
-        <ng-container *ngFor="let note of recentNotes">
+        <ng-container *ngFor="let note of (recentNotes$ | async)">
             <li class="bg-white rounded-lg p-4 flex items-center justify-between shadow-sm border-l-4 border-transparent hover:shadow-lg hover:border-blue-600 transition-all duration-300 cursor-pointer"
                 (click)="viewNote(note)">
 
@@ -34,11 +34,7 @@
                         <mat-icon class="text-lg">remove_red_eye</mat-icon>
                     </button>
 
-                    <button
-                        (click)="$event.stopPropagation(); deleteNote(note)"
-                        class="p-2 text-red-500 hover:text-white hover:bg-red-500 rounded-lg transition duration-200">
-                        <mat-icon class="text-lg">delete</mat-icon>
-                    </button>
+
                 </div>
             </li>
         </ng-container>
